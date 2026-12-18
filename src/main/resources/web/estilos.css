@@ -35,3 +35,34 @@ body {
 .boton-pagar:hover {
     background-color: #007eb5;
 }
+
+/* Destacar en amarillo el aviso de que es un proyecto de práctica */
+.aviso-practica {
+    background-color: #fff8e1;
+    border: 1px solid #f0c36d;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 24px;
+    font-size: 14px;
+    text-align: left;
+}
+
+/* Ajustar el título del aviso al tamaño del recuadro */
+.aviso-practica h2 {
+    margin: 0;
+    font-size: 16px;
+}
+
+/* Ordenar los datos de la tarjeta de prueba en dos columnas */
+.datos-prueba {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+/* Separar cada dato de prueba con una línea fina */
+.datos-prueba th,
+.datos-prueba td {
+    padding: 6px 8px 6px 0;
+    border-bottom: 1px solid #f0c36d;
+    text-align: left;
+}
