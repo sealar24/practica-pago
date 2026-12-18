@@ -1,0 +1,207 @@
+DIRECCIONES DE LA PRUEBA DE PAGO - practicaDePago
+Actualizado el 18/12/2026
+
+Este archivo se puede compartir: no guarda el token, contraseñas ni códigos.
+Cada integrante usa su propio túnel y su propio credenciales.properties.
+Si es tu primera vez, empezá por la sección 4.
+Los comandos son para Windows. Si usás Linux, mirá también la sección 7.
+
+
+==================================================
+1. LA QUE CAMBIA CADA VEZ QUE ABRÍS EL TÚNEL
+==================================================
+
+Dirección pública de la tienda (túnel)
+  Ejemplo: https://clan-carter-overseas-pam.trycloudflare.com (ya usada, no copiar)
+  Deja de servir al cerrar el túnel. La próxima vez vas a tener otra.
+
+  Dónde encontrar la nueva: en la ventana donde ejecutaste cloudflared,
+  dentro del recuadro "Your quick Tunnel has been created!".
+  Cómo crear el túnel y reconocer la URL: sección 5.
+
+  Dónde anotarla:
+  En credenciales.properties, en la línea URL_PUBLICA, y guardar (Ctrl + S):
+       URL_PUBLICA=https://tu-direccion-nueva.trycloudflare.com
+  Sin comillas, sin espacios y sin /retorno al final.
+
+Página de vuelta después de pagar
+  Es la dirección del túnel + /retorno
+  Ejemplo: https://clan-carter-overseas-pam.trycloudflare.com/retorno
+  Cambia junto con el túnel. No hay que anotarla: la arma el programa.
+
+Página de pago de Mercado Pago
+  Es distinta en cada compra. No hay que guardarla: se abre sola al
+  tocar Pagar en la tienda.
+
+
+==================================================
+2. LAS QUE NO CAMBIAN MIENTRAS NO CAMBIES EL CÓDIGO
+==================================================
+
+Tienda en tu computadora
+  http://localhost:8080
+  Solo funciona en tu PC y con la tienda encendida.
+  Dónde encontrarla: en PowerShell, al arrancar la tienda, aparece
+  "Servidor iniciado en http://localhost:8080".
+  El número 8080 está en ServidorPago.java, en la constante PUERTO.
+
+Rutas de la tienda (van después de la dirección)
+  /                     página con el botón Pagar
+  /crear-preferencia    crea la orden de cobro (la usa el botón)
+  /retorno              muestra el resultado del pago
+  Dónde encontrarlas: en ServidorPago.java, en las líneas createContext.
+
+
+==================================================
+3. LAS DE MERCADO PAGO (NO DEPENDEN DE TU PROYECTO)
+==================================================
+
+Mercado Pago (iniciar sesión y ver Actividad)
+  https://www.mercadopago.com.ar
+
+Panel de desarrolladores (aplicaciones, token y cuentas de prueba)
+  https://www.mercadopago.com.ar/developers/panel/app
+  Con la cuenta real que creó la aplicación: ver las Cuentas de prueba.
+  Con la cuenta del Vendedor de prueba: copiar el Access Token.
+
+Guía oficial para hacer compras de prueba
+  https://www.mercadopago.com.ar/developers/es/docs/checkout-pro/integration-test/test-purchases
+
+  Si alguna cambia: entrá a https://www.mercadopago.com.ar/developers
+  y buscá "Tus integraciones" o "Checkout Pro".
+
+
+==================================================
+4. QUÉ TENÉS QUE TENER INSTALADO (UNA SOLA VEZ)
+==================================================
+
+PROGRAMAS
+  Los comandos se ejecutan en PowerShell (menú Inicio).
+
+  a) Java 17 o superior (JDK): hace funcionar la tienda.
+       Instalar:   winget install --id EclipseAdoptium.Temurin.17.JDK
+       Comprobar:  java -version
+
+  b) cloudflared: crea el túnel. No hace falta tener cuenta.
+       Instalar:   winget install --id Cloudflare.cloudflared
+       Comprobar:  cloudflared --version
+
+  c) IntelliJ IDEA: prepara el proyecto. Ya trae Maven incluido.
+       Descargar:  https://www.jetbrains.com/idea/download
+
+  d) Un navegador con modo incógnito (Chrome, Edge, etc.).
+
+  Después de instalar, cerrá PowerShell y abrilo de nuevo. Si no,
+  puede decir que no reconoce el comando.
+  Docker no hace falta.
+
+CUENTAS DE PRUEBA DE MERCADO PAGO
+  Necesitás dos: Vendedor (cobra) y Comprador (paga).
+  Podés crear las tuyas en el panel de desarrolladores (sección 3).
+  El token se copia entrando al panel como Vendedor de prueba.
+
+PREPARAR EL PROYECTO
+  1. Abrí la carpeta practicaDePago en IntelliJ.
+  2. En el panel Maven, tocá Execute Maven Goal y ejecutá:
+       mvn clean package dependency:build-classpath -Dmdep.outputFile=target/cp.txt
+     Esperá el mensaje BUILD SUCCESS.
+  3. En la carpeta practicaDePago (donde está pom.xml), creá el archivo
+     credenciales.properties con estas dos líneas:
+       MP_ACCESS_TOKEN=token del Vendedor de prueba
+       URL_PUBLICA=https://tu-direccion.trycloudflare.com
+     Este archivo no viene con el proyecto porque es secreto.
+     No lo compartas ni lo subas a Git.
+
+
+==================================================
+5. CÓMO CREAR EL TÚNEL
+==================================================
+
+Para qué sirve: la tienda está en tu computadora y Mercado Pago necesita
+una dirección de internet para devolver al comprador. El túnel la crea.
+
+1. Primero arrancá la tienda (sección 6, paso 1) y dejá esa ventana abierta.
+2. Abrí OTRA ventana de PowerShell. Sirve desde cualquier carpeta.
+3. Ejecutá:
+     cloudflared tunnel --url http://localhost:8080
+4. LA URL DEL TÚNEL APARECE AHÍ MISMO, en la ventana donde ejecutaste el
+   comando. No está en la página de Cloudflare ni en la de Mercado Pago.
+   Esperá unos segundos y buscá este recuadro entre las primeras líneas:
+
+     +-----------------------------------------------------------+
+     |  Your quick Tunnel has been created! Visit it at ...      |
+     |  https://palabras-al-azar.trycloudflare.com               |  <-- ESTA ES LA URL
+     +-----------------------------------------------------------+
+
+   Cómo reconocerla: empieza con https:// y termina en .trycloudflare.com
+   Si no la ves: subí con la rueda del mouse, porque después del recuadro
+   aparecen muchas líneas más y queda arriba.
+   Si no la encontrás: cerrá el túnel con Ctrl + C y ejecutá el comando de
+   nuevo. Te va a dar una URL distinta: usá siempre la última.
+5. Copiá TU dirección completa, desde https:// hasta .com
+   La del recuadro de arriba es solo un ejemplo.
+   Para copiar: seleccionala con el mouse y tocá Enter o clic derecho.
+   No uses Ctrl + C sin seleccionar texto, porque cierra el túnel.
+6. Pegala en credenciales.properties, en URL_PUBLICA, y guardá (Ctrl + S).
+7. Abrila en el navegador. Si ves la tienda, el túnel funciona.
+   Al principio puede tardar un minuto en responder.
+8. No cierres la ventana mientras hagas pruebas.
+   Para apagarlo al terminar: Ctrl + C.
+
+Mientras está abierto, cualquiera que tenga la dirección puede entrar.
+
+Si algo falla:
+  "cloudflared no se reconoce"     Falta instalarlo o volver a abrir PowerShell.
+  Error 502 en el navegador        La tienda está apagada. Arrancala.
+  "No se encuentra el sitio"       Esperá un minuto y recargá. Si sigue, cerrá
+                                   el túnel, creá otro y actualizá URL_PUBLICA.
+
+
+==================================================
+6. PASOS PARA CADA PRUEBA
+==================================================
+
+1. En PowerShell, entrá a la carpeta practicaDePago y arrancá la tienda:
+     cd "ruta donde guardaste el proyecto\practicaDePago"
+     java -cp "target/classes;$(Get-Content target/cp.txt)" com.practica.pago.Main
+2. En otra ventana de PowerShell, abrí el túnel (detalle en la sección 5):
+     cloudflared tunnel --url http://localhost:8080
+3. Copiá la URL que aparece en esa ventana (termina en .trycloudflare.com),
+   pegala en credenciales.properties, en URL_PUBLICA, y guardá.
+4. En incógnito, entrá a Mercado Pago como Comprador de prueba.
+   No uses tu cuenta real ni la del Vendedor.
+5. En otra pestaña de incógnito, abrí la dirección nueva y tocá Pagar.
+6. Al terminar, cerrá las dos ventanas de PowerShell con Ctrl + C.
+
+Si al volver del pago "no se encuentra el sitio": compará URL_PUBLICA
+con la dirección que muestra la ventana del túnel. Tienen que ser iguales.
+Después hacé un pago nuevo, porque la orden anterior conserva la vieja.
+
+
+==================================================
+7. SI USÁS LINUX (SOLO LO QUE CAMBIA)
+==================================================
+
+Instalar Java y Maven (Debian / Ubuntu; en otras distribuciones, usar su
+gestor de paquetes). Sirve cualquier JDK 17 o superior:
+     sudo apt install openjdk-17-jdk maven
+
+Instalar cloudflared (Debian / Ubuntu de 64 bits, amd64):
+     curl -LO https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64.deb
+     sudo dpkg -i cloudflared-linux-amd64.deb
+  Para otras distribuciones o procesadores, elegir el archivo en:
+     https://github.com/cloudflare/cloudflared/releases/latest
+
+Preparar el proyecto, desde la carpeta practicaDePago:
+     mvn clean package dependency:build-classpath -Dmdep.outputFile=target/cp.txt
+  Hay que generar target/cp.txt en Linux: el creado en Windows no sirve.
+
+Arrancar la tienda (cambia ; por : y Get-Content por cat):
+     java -cp "target/classes:$(cat target/cp.txt)" com.practica.pago.Main
+
+Crear el túnel (igual que en Windows):
+     cloudflared tunnel --url http://localhost:8080
+  La URL aparece en esa misma terminal, dentro del recuadro (sección 5, paso 4).
+
+En la mayoría de las terminales se copia con Ctrl + Shift + C.
+Ctrl + C apaga la tienda o el túnel.

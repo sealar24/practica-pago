@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Describir el proyecto para Maven: quién es, con qué Java compila y qué librerías necesita -->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- Identificar el proyecto (grupo, nombre y versión) -->
+    <groupId>com.practica</groupId>
+    <artifactId>practicaDePago</artifactId>
+    <version>1.0-SNAPSHOT</version>
+
+    <!-- Configurar la versión de Java y la codificación de los archivos -->
+    <properties>
+        <maven.compiler.release>17</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <!-- Declarar las librerías que Maven tiene que descargar -->
+    <dependencies>
+        <!-- Usar el SDK oficial de Mercado Pago para crear preferencias de pago -->
+        <dependency>
+            <groupId>com.mercadopago</groupId>
+            <artifactId>sdk-java</artifactId>
+            <version>3.7.0</version>
+        </dependency>
+    </dependencies>
+</project>

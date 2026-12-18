@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resultado del pago</title>
+    <!-- Cargar los estilos de la página -->
+    <link rel="stylesheet" href="/estilos.css">
+</head>
+<body>
+    <main>
+        <!-- Mostrar el resultado: ManejadorRetorno completa los espacios entre llaves -->
+        <article class="tarjeta-servicio">
+            <h1>{{titulo}}</h1>
+            <p>{{mensaje}}</p>
+            <p>Número de operación: {{numeroPago}}</p>
+            <!-- Permitir volver a la página del servicio -->
+            <a href="/">Volver al inicio</a>
+        </article>
+    </main>
+</body>
+</html>

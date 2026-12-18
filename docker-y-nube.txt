@@ -1,0 +1,128 @@
+PASAR LA TIENDA A DOCKER O A LA NUBE - practicaDePago
+Escrito el 18/12/2026
+
+ESTADO: pendiente. Los archivos y comandos de esta guía todavía no se probaron.
+El código Java no necesita cambios.
+
+
+==================================================
+1. QUÉ OPCIÓN ELEGIR
+==================================================
+
+Docker es una caja con la tienda y todo lo que necesita para funcionar.
+La misma caja sirve en tu PC o en la nube.
+
+                          Docker en tu PC         Nube (ej.: Render)
+  ¿Tu PC prendida?        Sí                      No
+  ¿Necesita túnel?        Sí                      No
+  ¿La dirección cambia?   Sí, al reiniciar        No
+                          el túnel
+  ¿Dónde va el token?     credenciales.properties Variables de entorno
+                                                  del servicio
+
+Recomendado para compartir con más gente: la nube.
+
+
+==================================================
+2. ARMAR LA CAJA (SIRVE PARA LAS DOS OPCIONES)
+==================================================
+
+Crear dos archivos en la carpeta practicaDePago (donde está pom.xml).
+
+ARCHIVO 1: Dockerfile   (sin extensión, no "Dockerfile.txt")
+Es la receta de la caja. Copiar lo que está entre las líneas:
+--------------------------------------------------
+# Compilar la tienda y reunir sus librerías
+FROM maven:3.9-eclipse-temurin-17 AS construccion
+WORKDIR /app
+COPY pom.xml .
+COPY src ./src
+RUN mvn clean package dependency:copy-dependencies -DincludeScope=runtime
+
+# Preparar la caja final solo con lo necesario para ejecutar
+FROM eclipse-temurin:17-jre
+WORKDIR /app
+COPY --from=construccion /app/target/classes ./classes
+COPY --from=construccion /app/target/dependency ./dependency
+EXPOSE 8080
+CMD ["java", "-cp", "classes:dependency/*", "com.practica.pago.Main"]
+--------------------------------------------------
+
+ARCHIVO 2: .dockerignore   (empieza con punto)
+Es lo que nunca entra en la caja. Si el token quedara adentro, lo tendría
+cualquiera que reciba la caja.
+--------------------------------------------------
+credenciales.properties
+imagenes
+target
+.git
+.idea
+--------------------------------------------------
+
+Conviene crearlos con IntelliJ: el Bloc de notas puede agregarles .txt
+
+
+==================================================
+3. OPCIÓN A: USARLA EN TU PC
+==================================================
+
+1. Abrí Docker Desktop.
+2. Si la tienda está encendida en PowerShell, apagala con Ctrl + C.
+   Las dos usan el puerto 8080 y no pueden estar a la vez.
+3. En PowerShell, entrá a la carpeta practicaDePago.
+4. Construí la caja (la primera vez descarga Maven y Java, y tarda):
+     docker build -t practica-pago .
+5. Encendela (es una sola línea):
+     docker run -d --name tienda --restart unless-stopped -p 8080:8080 -v "${PWD}/credenciales.properties:/app/credenciales.properties:ro" practica-pago
+6. Comprobá que funcione en http://localhost:8080
+7. Abrí el túnel en otra ventana:
+     cloudflared tunnel --url http://localhost:8080
+8. Copiá la URL del túnel en URL_PUBLICA, guardá y hacé un pago de prueba.
+
+Comandos útiles:
+     docker logs tienda      ver los mensajes (incluye el collector_id)
+     docker stop tienda      apagarla
+     docker start tienda     encenderla otra vez
+     docker rm -f tienda     borrar la caja para crearla de nuevo
+
+Si cambiás el código: docker rm -f tienda, y repetí los pasos 4 y 5.
+
+
+==================================================
+4. OPCIÓN B: PONERLA EN LA NUBE (RENDER)
+==================================================
+
+1. Subí el proyecto a un repositorio Git, con los dos archivos nuevos.
+   SIN credenciales.properties y SIN la carpeta imagenes.
+2. Entrá a https://render.com y creá un Web Service desde ese repositorio.
+3. Como tipo de entorno, elegí Docker.
+4. Cargá estas variables de entorno en el servicio:
+     MP_ACCESS_TOKEN = token del Vendedor de prueba
+     PORT            = 8080
+     URL_PUBLICA     = la dirección https://....onrender.com que te asigne
+5. Esperá a que termine de publicarse y abrí esa dirección.
+6. Hacé un pago de prueba y revisá el collector_id en los Logs del servicio.
+
+No hace falta túnel y la dirección no cambia.
+Los planes gratuitos suelen "dormir" la tienda si nadie la usa, y la
+primera visita tarda. Revisar las condiciones actuales antes de elegir.
+
+
+==================================================
+5. ANTES DE COMPARTIRLA
+==================================================
+
+- Usar solo el token del Vendedor de PRUEBA. Con uno real, los cobros
+  serían de verdad.
+- Cualquiera puede ver la tienda, pero para pagar hace falta una cuenta de
+  Comprador de prueba. Con una cuenta real da error.
+- No escribir nunca el token en el Dockerfile ni en el código.
+
+
+==================================================
+6. POR DÓNDE SEGUIR
+==================================================
+
+1. Crear los dos archivos (sección 2).
+2. Probar la caja en la PC (sección 3).
+3. Si funciona, recién ahí pasarla a la nube (sección 4).
